@@ -1,0 +1,2 @@
+PASS: concurrent issue returned 201 and 409. Exactly one open loan.
+PASS: returned copy is AVAILABLE.

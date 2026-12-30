@@ -1,0 +1,75 @@
+@if(loading){<div class="py-5" role="status"><span class="spinner-border spinner-border-sm"></span> Loading records…</div>}
+@if(error){<div class="alert alert-danger" role="alert">{{error.message}}
+  @if(!data){<button class="btn btn-link" (click)="load()">Retry</button>}
+</div>}
+@if(notice){<div class="alert alert-success" role="status">{{notice}}</div>}
+@if(data;as d){
+@if(mode==='dashboard'){
+  <div class="headline">
+    <div><div class="kicker">Circulation desk · {{d.dashboard.today|date:'d MMMM y'}}</div><h1>Library overview</h1></div>
+    <div class="actions"><a class="btn btn-outline-secondary" routerLink="/members/new">Register member</a>
+      <a class="btn btn-primary" routerLink="/loans/new">+ Issue copy</a></div>
+  </div>
+  <div class="metrics">
+    <a routerLink="/book-copies"><span>Available copies</span><strong>{{d.dashboard.availableCopies}}</strong>Explore inventory →</a>
+    <a routerLink="/loans"><span>Open loans</span><strong>{{d.dashboard.activeLoans}}</strong>Includes overdue →</a>
+    <a routerLink="/loans/overdue"><span>Overdue loans</span><strong>{{d.dashboard.overdueLoans}}</strong>Review returns →</a>
+  </div>
+  <div class="row g-4 mt-1">
+    <section class="col-lg-8"><div class="panel h-100"><h2>Availability by title</h2>
+      <div class="table-responsive"><table class="table"><thead><tr><th>Title</th><th>Available</th><th>Total</th></tr></thead>
+      <tbody>@for(b of d.dashboard.availability;track b.bookId){
+        <tr><td><a [routerLink]="['/books',b.bookId]">{{b.title}}</a></td><td>{{b.available}}</td><td>{{b.total}}</td></tr>
+      } @empty {<tr><td colspan="3">Add your first title in Catalogue.</td></tr>}</tbody></table></div>
+    </div></section>
+    <section class="col-lg-4"><div class="panel h-100"><h2>Status breakdown</h2>
+      <small>Copies</small>
+      @for(s of d.dashboard.copyStatuses|keyvalue;track s.key){<div class="stat"><desk-badge [state]="s.key"/>{{s.value}}</div>}
+      <hr><small>Loans</small>
+      @for(s of d.dashboard.loanStatuses|keyvalue;track s.key){<div class="stat"><desk-badge [state]="s.key"/>{{s.value}}</div>}
+    </div></section>
+  </div>
+  <h2 class="mt-4">Past due</h2><desk-table kind="loans" [rows]="d.dashboard.overdue" [data]="d"/>
+} @else {
+  <div class="headline">
+    <div><a class="kicker" [routerLink]="['/',kind]">{{mode==='list'?'Library desk':'← '+section.title}}</a><h1>{{title}}</h1></div>
+    <div class="actions">
+    @if(mode==='list'||mode==='overdue'){
+      @if(kind==='loans'&&mode==='list'){<a class="btn btn-outline-secondary" routerLink="/loans/overdue">Overdue loans</a>}
+      <a class="btn btn-primary" [routerLink]="['/',kind,'new']">+ {{section.action}}</a>
+    }
+    @if(mode==='detail'&&row&&!busy){
+      @if(editable){<a class="btn btn-outline-secondary" [routerLink]="['/',kind,id,'edit']">Edit</a>}
+      @if(kind==='loans'&&editable){<button class="btn btn-primary" (click)="ask('Return copy')">Return copy</button>}
+      @if(kind==='members'&&value(row,'memberStatus')==='ACTIVE'){
+        <button class="btn btn-outline-secondary" (click)="ask('Deactivate')">Deactivate</button>}
+      @if(kind==='reservations'&&editable){
+        <button class="btn btn-outline-danger" (click)="ask('Cancel reservation')">Cancel reservation</button>
+        <a class="btn btn-primary" [routerLink]="['/reservations',id,'fulfill']">Fulfill</a>}
+      @if(kind!=='loans'&&kind!=='reservations'){<button class="btn btn-outline-danger" (click)="ask('Delete')">Delete</button>}
+    }
+    </div>
+  </div>
+  @if(mode==='list'||mode==='overdue'){
+    <desk-table [data]="d" [kind]="kind" [rows]="mode==='overdue'?late:d[kind]"/>
+  } @else if(mode==='detail'&&row){
+    <dl class="panel facts">
+    @for(key of keys(row);track key){
+      <div><dt>{{key===section.id?'Record ID':label(key)}}</dt><dd>
+      @if(key.endsWith('Status')){<desk-badge [state]="value(row,key)"/>}
+      @else{ {{display(d,row,key)}} }</dd></div>
+    }
+    </dl>
+    @if(kind==='books'){<h2>Copies</h2><desk-table kind="book-copies" [data]="d" [rows]="historyCopies"/>}
+    @if(kind==='members'||kind==='book-copies'){<h2>Loan history</h2><desk-table kind="loans" [data]="d" [rows]="historyLoans"/>}
+    @if(kind==='members'||kind==='books'){<h2>Reservation history</h2><desk-table kind="reservations" [data]="d" [rows]="historyRequests"/>}
+  } @else {
+    @if(mode==='fulfill'&&row){<p>Issue {{display(d,row,'bookId')}} to {{display(d,row,'memberId')}}. The earliest active request has priority.</p>}
+    @if(mode==='new'&&kind==='reservations'){<p>Only titles with no available copies are listed. Requests are served in order.</p>}
+    @if(mode==='new'&&kind==='loans'){<p>Issue to the first waiting reader if the title has an active reservation.</p>}
+    <desk-editor [data]="d" [kind]="kind" [row]="row" [busy]="busy" [error]="error" [fulfill]="mode==='fulfill'"
+      [action]="mode==='edit'?'Save changes':title" (save)="save($event)"/>
+  }
+}
+}
+<desk-confirm #confirm (accepted)="confirmed($event)"/>

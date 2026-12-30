@@ -1,0 +1,4 @@
+PASS dashboard, validation, create, edit and reload
+PASS issue, normal return and damaged return
+PASS both histories and fulfillment
+PASS deactivation, deletion and mobile search

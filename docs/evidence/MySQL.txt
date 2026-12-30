@@ -1,0 +1,65 @@
++---------------------+
+| Tables_in_library13 |
++---------------------+
+| book_copies         |
+| books               |
+| loans               |
+| members             |
+| reservations        |
++---------------------+
++--------------+--------+
+| TABLE_NAME   | ENGINE |
++--------------+--------+
+| book_copies  | InnoDB |
+| books        | InnoDB |
+| loans        | InnoDB |
+| members      | InnoDB |
+| reservations | InnoDB |
++--------------+--------+
++--------------+-------------+-----------------------+------------------------+
+| TABLE_NAME   | COLUMN_NAME | REFERENCED_TABLE_NAME | REFERENCED_COLUMN_NAME |
++--------------+-------------+-----------------------+------------------------+
+| book_copies  | book_id     | books                 | book_id                |
+| loans        | copy_id     | book_copies           | copy_id                |
+| loans        | member_id   | members               | member_id              |
+| reservations | book_id     | books                 | book_id                |
+| reservations | member_id   | members               | member_id              |
++--------------+-------------+-----------------------+------------------------+
++-------------------------------------+------------------+-------------+-------------------+----------------+------------+-------------+-------------+
+| title                               | accession_number | copy_status | membership_number | loan_number    | due_date   | return_date | loan_status |
++-------------------------------------+------------------+-------------+-------------------+----------------+------------+-------------+-------------+
+| Pride and Prejudice                 | F-001            | AVAILABLE   | LIB-103           | LN-003         | 2026-12-01 | 2026-11-28  | RETURNED    |
+| Pride and Prejudice                 | F-002            | AVAILABLE   | NULL              | NULL           | NULL       | NULL        | NULL        |
+| Clean Code                          | C-010            | ISSUED      | LIB-101           | LN-001         | 2026-12-10 | NULL        | OVERDUE     |
+| Clean Code                          | C-011            | MAINTENANCE | NULL              | NULL           | NULL       | NULL        | NULL        |
+| Introduction to Algorithms          | C-021            | ISSUED      | LIB-102           | LN-002         | 2026-12-29 | NULL        | ACTIVE      |
+| Database Design II                  | A515977243       | MAINTENANCE | M515977243        | L515977243     | 2027-01-07 | 2026-12-17  | RETURNED    |
+| Database Design II                  | A515977243       | MAINTENANCE | M515977243        | Z515977243     | 2026-12-31 | 2026-12-17  | RETURNED    |
+| Database Design II                  | B515977243       | ISSUED      | M515977243        | K515977243     | 2026-12-31 | 2026-12-17  | RETURNED    |
+| Database Design II                  | B515977243       | ISSUED      | R515977243        | F515977243     | 2026-12-31 | NULL        | ACTIVE      |
+| Concurrency Lab                     | c249cbd409       | AVAILABLE   | c249cbd4090       | c249cbd4090    | 2026-12-17 | 2026-12-17  | RETURNED    |
+| Database Design II                  | A516083712       | MAINTENANCE | M516083712        | L516083712     | 2027-01-07 | 2026-12-17  | RETURNED    |
+| Database Design II                  | A516083712       | MAINTENANCE | M516083712        | Z516083712     | 2026-12-31 | 2026-12-17  | RETURNED    |
+| Database Design II                  | B516083712       | ISSUED      | M516083712        | K516083712     | 2026-12-31 | 2026-12-17  | RETURNED    |
+| Database Design II                  | B516083712       | ISSUED      | R516083712        | F516083712     | 2026-12-31 | NULL        | ACTIVE      |
+| Browser study 883439073             | A883439073       | MAINTENANCE | U883439073        | one883439073   | 2026-12-31 | 2026-12-17  | RETURNED    |
+| Browser study 883439073             | A883439073       | MAINTENANCE | U883439073        | two883439073   | 2026-12-31 | 2026-12-17  | RETURNED    |
+| Browser study 883439073             | B883439073       | ISSUED      | U883439073        | three883439073 | 2026-12-31 | 2026-12-17  | RETURNED    |
+| Browser study 883439073             | B883439073       | ISSUED      | V883439073        | four883439073  | 2026-12-31 | NULL        | ACTIVE      |
+| The Art of Computer Programming 942 | A979625942       | MAINTENANCE | U979625942        | one979625942   | 2026-12-31 | 2026-12-17  | RETURNED    |
+| The Art of Computer Programming 942 | A979625942       | MAINTENANCE | U979625942        | two979625942   | 2026-12-31 | 2026-12-17  | RETURNED    |
+| The Art of Computer Programming 942 | B979625942       | ISSUED      | U979625942        | three979625942 | 2026-12-31 | 2026-12-17  | RETURNED    |
+| The Art of Computer Programming 942 | B979625942       | ISSUED      | V979625942        | four979625942  | 2026-12-31 | NULL        | ACTIVE      |
++-------------------------------------+------------------+-------------+-------------------+----------------+------------+-------------+-------------+
++----------------+-------------------------------------+-------------------+--------------------+-------------+
+| reservation_id | title                               | membership_number | reservation_status | expiry_date |
++----------------+-------------------------------------+-------------------+--------------------+-------------+
+|              1 | Clean Code                          | LIB-102           | ACTIVE             | 2026-12-28  |
+|              2 | Clean Code                          | LIB-103           | ACTIVE             | 2026-12-30  |
+|              3 | Database Design II                  | R515977243        | FULFILLED          | 2027-01-07  |
+|              4 | Database Design II                  | M515977243        | CANCELLED          | 2026-12-31  |
+|              5 | Database Design II                  | R516083712        | FULFILLED          | 2027-01-07  |
+|              6 | Database Design II                  | M516083712        | CANCELLED          | 2026-12-31  |
+|              7 | Browser study 883439073             | V883439073        | FULFILLED          | 2026-12-31  |
+|              8 | The Art of Computer Programming 942 | V979625942        | FULFILLED          | 2026-12-31  |
++----------------+-------------------------------------+-------------------+--------------------+-------------+
